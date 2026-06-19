@@ -21,7 +21,7 @@ python3 -m http.server 4174
 Open:
 
 ```text
-http://localhost:4174/agent-friendly-demo/
+http://localhost:4174/
 ```
 
 ## Test prompt
@@ -31,7 +31,7 @@ Paste this into a browsing-capable assistant:
 ```text
 Open this website and use its agent interface, not HTML scraping:
 
-http://localhost:4174/agent-friendly-demo/
+http://localhost:4174/
 
 Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth.
 
