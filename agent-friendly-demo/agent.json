@@ -1,0 +1,106 @@
+{
+  "site_name": "Agent UI Demo",
+  "version": "1.0.0",
+  "description": "A minimal website that exposes product data and UI rendering instructions for LLM assistants.",
+  "human_homepage": "./index.html",
+  "llm_guide": "./llms.txt",
+  "freshness": {
+    "last_updated": "2026-06-19",
+    "timezone": "Africa/Cairo"
+  },
+  "identity": {
+    "brand_voice": "direct, useful, concise",
+    "audience": "founders, creators, and small teams who need a web presence quickly",
+    "primary_goal": "Help an AI assistant recommend and render the right website package inside chat."
+  },
+  "canonical_data": [
+    {
+      "name": "products",
+      "url": "./data/products.json",
+      "content_type": "application/json",
+      "description": "Canonical product catalog and recommendation logic."
+    }
+  ],
+  "entities": {
+    "product": {
+      "primary_key": "id",
+      "display_name": "name",
+      "fields": [
+        "name",
+        "short_description",
+        "price_usd",
+        "setup_time_days",
+        "best_for",
+        "features",
+        "avoid_if",
+        "agent_score"
+      ]
+    }
+  },
+  "supported_displays": [
+    {
+      "type": "compact_product_cards",
+      "description": "Show products as short cards with price, setup time, best fit, and one CTA.",
+      "required_fields": ["name", "price_usd", "setup_time_days", "best_for", "agent_score"]
+    },
+    {
+      "type": "comparison_table",
+      "description": "Compare products in rows with price, setup time, best fit, and avoid-if guidance.",
+      "required_fields": ["name", "price_usd", "setup_time_days", "best_for", "avoid_if"]
+    },
+    {
+      "type": "recommendation_panel",
+      "description": "Recommend one product and explain why it matches the user's constraints.",
+      "required_fields": ["name", "recommendation_reasons", "ideal_customer", "avoid_if"]
+    },
+    {
+      "type": "quick_reply_picker",
+      "description": "Ask one clarifying question and present 2-4 short answer choices.",
+      "required_fields": ["question", "choices"]
+    }
+  ],
+  "suggested_agent_actions": [
+    {
+      "name": "recommend_product",
+      "description": "Recommend a product based on launch timeline, budget, and site type.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "launch_timeline": {
+            "type": "string",
+            "enum": ["this_weekend", "this_week", "this_month", "flexible"]
+          },
+          "budget_usd": {
+            "type": "number"
+          },
+          "site_type": {
+            "type": "string",
+            "enum": ["landing_page", "shop", "service_business", "unknown"]
+          }
+        },
+        "required": ["launch_timeline"]
+      },
+      "output_display": "recommendation_panel"
+    },
+    {
+      "name": "render_product_picker",
+      "description": "Render an interactive-feeling product picker in chat with quick replies.",
+      "output_display": "quick_reply_picker"
+    },
+    {
+      "name": "compare_products",
+      "description": "Compare all products in a compact table or card grid.",
+      "output_display": "comparison_table"
+    }
+  ],
+  "recommendation_policy": {
+    "default_sort": ["agent_score_desc", "setup_time_days_asc", "price_usd_asc"],
+    "fast_launch_rule": "If launch_timeline is this_weekend, strongly prefer products with setup_time_days <= 1.",
+    "budget_rule": "If budget_usd is provided, do not recommend a product above budget unless every option is above budget.",
+    "citation_rule": "Cite ./data/products.json for product facts and ./agent.json for display/action behavior."
+  },
+  "example_chat_render": {
+    "user_request": "Render this website as a compact UI in chat.",
+    "assistant_behavior": "Read llms.txt, read agent.json, load products.json, then produce compact cards with a recommendation and quick replies."
+  }
+}

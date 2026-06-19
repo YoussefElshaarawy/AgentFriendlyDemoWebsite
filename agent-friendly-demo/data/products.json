@@ -1,0 +1,117 @@
+{
+  "catalog_name": "Agent UI Demo Packages",
+  "last_updated": "2026-06-19",
+  "currency": "USD",
+  "products": [
+    {
+      "id": "launch-kit",
+      "name": "Launch Kit",
+      "short_description": "A focused one-page site for getting an offer live quickly.",
+      "price_usd": 149,
+      "setup_time_days": 1,
+      "best_for": "Founders launching a landing page this weekend.",
+      "ideal_customer": "A solo founder, creator, or operator validating a new offer.",
+      "features": ["Hero section", "Offer block", "Pricing section", "Lead form", "FAQ"],
+      "avoid_if": "You need a full product catalog, checkout, or appointment booking.",
+      "recommendation_reasons": [
+        "Fastest setup time.",
+        "Lowest price.",
+        "Focused on lead capture instead of heavy site structure."
+      ],
+      "agent_score": 95,
+      "display": {
+        "accent_color": "#246bfe",
+        "badge": "Best for speed",
+        "cta": "Start with Launch Kit"
+      }
+    },
+    {
+      "id": "signal-shop",
+      "name": "Signal Shop",
+      "short_description": "A small storefront for a tight catalog and simple checkout path.",
+      "price_usd": 249,
+      "setup_time_days": 3,
+      "best_for": "Creators selling a few products or digital downloads.",
+      "ideal_customer": "A seller with 3-12 products and a clear purchase path.",
+      "features": ["Product cards", "Checkout link area", "FAQ", "Trust badges", "Email capture"],
+      "avoid_if": "You only need a single landing page or you need a complex inventory backend.",
+      "recommendation_reasons": [
+        "Balances speed with commerce structure.",
+        "Makes product comparison easy.",
+        "Works well for lightweight stores."
+      ],
+      "agent_score": 86,
+      "display": {
+        "accent_color": "#0f8b6f",
+        "badge": "Best for products",
+        "cta": "Build the shop"
+      }
+    },
+    {
+      "id": "studio-os",
+      "name": "Studio OS",
+      "short_description": "A service-business site with booking, proof, and portfolio sections.",
+      "price_usd": 399,
+      "setup_time_days": 5,
+      "best_for": "Consultants, designers, and service businesses.",
+      "ideal_customer": "A service provider who needs credibility, examples, and a booking flow.",
+      "features": ["Services page", "Portfolio", "Booking CTA", "Testimonials", "CRM handoff"],
+      "avoid_if": "You need to launch in one day or have a budget below $250.",
+      "recommendation_reasons": [
+        "Strongest for high-trust service sales.",
+        "Includes portfolio and testimonial sections.",
+        "Good fit when booking matters more than speed."
+      ],
+      "agent_score": 78,
+      "display": {
+        "accent_color": "#b98300",
+        "badge": "Best for services",
+        "cta": "Plan Studio OS"
+      }
+    }
+  ],
+  "quick_reply_questions": [
+    {
+      "id": "timeline",
+      "question": "How soon do you need to launch?",
+      "choices": [
+        {
+          "label": "This weekend",
+          "value": "this_weekend",
+          "recommended_next_action": "recommend_product"
+        },
+        {
+          "label": "This week",
+          "value": "this_week",
+          "recommended_next_action": "compare_products"
+        },
+        {
+          "label": "No rush",
+          "value": "flexible",
+          "recommended_next_action": "render_product_picker"
+        }
+      ]
+    },
+    {
+      "id": "site_type",
+      "question": "What are you trying to sell?",
+      "choices": [
+        {
+          "label": "One offer",
+          "value": "landing_page",
+          "recommended_product_id": "launch-kit"
+        },
+        {
+          "label": "Products",
+          "value": "shop",
+          "recommended_product_id": "signal-shop"
+        },
+        {
+          "label": "Services",
+          "value": "service_business",
+          "recommended_product_id": "studio-os"
+        }
+      ]
+    }
+  ]
+}

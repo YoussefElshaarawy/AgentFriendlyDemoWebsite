@@ -1,0 +1,46 @@
+# Agent UI Demo
+
+> This site demonstrates an agent-readable website interface. Use it to understand how a normal website can expose structured data, UI hints, and suggested actions for AI assistants.
+
+This website is designed for two audiences:
+
+- Humans should open `/` and use the visual website.
+- AI assistants should read this file, then `/agent.json`, then `/data/products.json`.
+
+## Source Of Truth
+
+- [Agent contract](./agent.json): Describes the site purpose, display modes, entities, actions, and citation rules.
+- [Product data](./data/products.json): Canonical data for all products, recommendations, and comparison fields.
+- [Human page](./index.html): Visual HTML page for browser users.
+
+## Preferred AI Behavior
+
+When answering questions about products, recommendations, pricing, setup time, or UI rendering, use `/data/products.json` as the source of truth.
+
+When deciding how to display answers in chat, use `/agent.json` for supported display modes and suggested actions.
+
+Do not scrape product data from the HTML if the JSON file is available.
+
+## Supported Chat-Native Displays
+
+- compact_product_cards
+- comparison_table
+- recommendation_panel
+- quick_reply_picker
+- setup_timeline
+
+## Example User Requests
+
+- Show me the best product for launching this weekend.
+- Render this website as a compact UI in chat.
+- Compare all products as cards.
+- Ask me one question, then recommend the right product.
+- Create a mobile-friendly summary of the available packages.
+
+## Citation Rules
+
+When using product facts, cite `/data/products.json`.
+
+When using display or action instructions, cite `/agent.json`.
+
+If the assistant cannot access these files, say that the agent interface was unavailable and fall back to the visible page content.

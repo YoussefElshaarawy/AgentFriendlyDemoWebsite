@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent UI Demo</title>
+  <meta name="description" content="A small website that exposes an AI-readable interface for assistants to render custom UI in chat." />
+  <link rel="alternate" type="text/markdown" href="./llms.txt" title="LLM guide" />
+  <link rel="alternate" type="application/json" href="./agent.json" title="Agent interface" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Agent UI Demo",
+    "applicationCategory": "DeveloperApplication",
+    "description": "A demo site exposing structured UI data and agent instructions for AI assistants.",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f2;
+      --ink: #171717;
+      --muted: #66665f;
+      --line: #deded5;
+      --panel: #ffffff;
+      --accent: #246bfe;
+      --accent-2: #0f8b6f;
+      --soft: #edf3ff;
+      --warn: #fff4d8;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: white;
+      background: var(--ink);
+      font-size: 15px;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav a,
+    button,
+    .link-button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 12px;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button.primary,
+    .link-button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .hero-copy,
+    .agent-preview,
+    .panel,
+    .product-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .hero-copy {
+      padding: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: .95;
+      letter-spacing: 0;
+    }
+
+    .hero-copy > p {
+      max-width: 660px;
+      margin: 20px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .agent-preview {
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+      overflow: hidden;
+    }
+
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+      font-weight: 700;
+    }
+
+    .chat-body {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .bubble {
+      max-width: 92%;
+      border-radius: 8px;
+      padding: 12px 13px;
+      line-height: 1.45;
+    }
+
+    .bubble.user {
+      justify-self: end;
+      background: var(--soft);
+    }
+
+    .bubble.agent {
+      justify-self: start;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .mini-card {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .mini-card strong {
+      font-size: 18px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      background: #f1f1eb;
+      padding: 5px 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .panel h2,
+    .product-card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .panel p,
+    .product-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .demo-section {
+      margin-top: 24px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 30px;
+    }
+
+    .section-title p {
+      max-width: 560px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      display: grid;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .product-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .price {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .swatch {
+      height: 86px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.76), rgba(255,255,255,.12)),
+        var(--color);
+    }
+
+    .specs {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      color: var(--muted);
+    }
+
+    .specs li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #eeeeea;
+      padding-bottom: 7px;
+    }
+
+    .prompt-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      color: var(--ink);
+      font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .file-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .file-list a {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--ink);
+      text-decoration: none;
+      background: #fff;
+    }
+
+    .file-list span {
+      color: var(--muted);
+    }
+
+    .notice {
+      border: 1px solid #eddba4;
+      border-radius: 8px;
+      background: var(--warn);
+      padding: 14px;
+      color: #6c5310;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        width: min(100% - 22px, 1120px);
+        padding-top: 18px;
+      }
+
+      .topbar,
+      .section-title {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .hero,
+      .grid,
+      .product-grid,
+      .prompt-lab {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-copy {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand"><span class="mark">AI</span> Agent UI Demo</div>
+      <nav class="nav" aria-label="Agent files">
+        <a href="./llms.txt">llms.txt</a>
+        <a href="./agent.json">agent.json</a>
+        <a href="./data/products.json">products.json</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Beyond SEO prototype</p>
+        <h1>A website that tells AI how to render it in chat.</h1>
+        <p>
+          This MVP exposes products, UI components, citation rules, and suggested actions
+          in machine-readable files. A human sees this page. An assistant can use the
+          agent interface to create cards, comparisons, quizzes, and purchase guidance in chat.
+        </p>
+        <div class="actions">
+          <a class="link-button primary" href="#prompt-lab">Test prompts</a>
+          <a class="link-button" href="./agent.json">Open agent contract</a>
+        </div>
+      </div>
+
+      <aside class="agent-preview" aria-label="Simulated LLM chat">
+        <div class="chat-head">
+          <span>ChatGPT-style result</span>
+          <span class="chip">from agent.json</span>
+        </div>
+        <div class="chat-body">
+          <div class="bubble user">Show me the best kit for a founder launching this weekend.</div>
+          <div class="bubble agent">
+            I would show the Launch Kit first because it has the strongest speed-to-live score.
+            <div class="mini-card">
+              <strong>Launch Kit</strong>
+              <span>$149 · 1 day setup · Best for fast landing pages</span>
+              <div class="chips">
+                <span class="chip">Hero</span>
+                <span class="chip">Pricing</span>
+                <span class="chip">Lead form</span>
+              </div>
+            </div>
+          </div>
+          <div class="bubble user">Can you make that UI compact?</div>
+          <div class="bubble agent">Yes. The agent contract says compact cards are supported, so I can render a short card list instead of scraping the page layout.</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid" aria-label="How it works">
+      <div class="panel">
+        <h2>1. Explain</h2>
+        <p><code>llms.txt</code> tells assistants what the site is, which files are canonical, and how to cite the source.</p>
+      </div>
+      <div class="panel">
+        <h2>2. Structure</h2>
+        <p><code>agent.json</code> describes entities, displays, actions, and safe interaction patterns.</p>
+      </div>
+      <div class="panel">
+        <h2>3. Render</h2>
+        <p><code>products.json</code> gives clean data that an LLM can transform into chat-native UI.</p>
+      </div>
+    </section>
+
+    <section class="demo-section" aria-labelledby="products-heading">
+      <div class="section-title">
+        <h2 id="products-heading">Demo Products</h2>
+        <p>These cards are mirrored in structured JSON so an assistant can reproduce or adapt them without guessing from the DOM.</p>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="demo-section" id="prompt-lab" aria-labelledby="prompt-heading">
+      <div class="section-title">
+        <h2 id="prompt-heading">Prompt Lab</h2>
+        <p>Open this site in a browsing-capable assistant, then use one of these prompts to test whether it chooses the agent interface.</p>
+      </div>
+      <div class="prompt-lab">
+        <div>
+          <textarea id="promptBox" spellcheck="false">Open this website and use its agent interface, not HTML scraping:
+
+http://localhost:4174/agent-friendly-demo/
+
+Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth.
+
+Task:
+Render a compact chat-native product comparison for a solo founder who needs to launch this weekend. Include:
+- best choice
+- one alternative
+- one reason to avoid each other option
+- citation to the JSON endpoint</textarea>
+          <div class="actions">
+            <button class="primary" id="copyPrompt">Copy test prompt</button>
+            <button id="swapPrompt">Try UI builder prompt</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Agent files</h2>
+          <p>These are the files an assistant should inspect before answering.</p>
+          <div class="file-list">
+            <a href="./llms.txt"><strong>/llms.txt</strong><span>assistant guide</span></a>
+            <a href="./agent.json"><strong>/agent.json</strong><span>display + action contract</span></a>
+            <a href="./data/products.json"><strong>/data/products.json</strong><span>canonical product data</span></a>
+          </div>
+          <p class="notice" style="margin-top: 14px;">
+            This MVP simulates agent-native UI with public files. A real ChatGPT embedded app would use an official app or tool integration.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const products = [
+      {
+        name: "Launch Kit",
+        price: 149,
+        setup: "1 day",
+        bestFor: "Fast landing pages",
+        color: "#cce0ff",
+        features: ["Hero", "Pricing", "Lead form"],
+        score: 95
+      },
+      {
+        name: "Signal Shop",
+        price: 249,
+        setup: "3 days",
+        bestFor: "Small catalogs",
+        color: "#d8f3e8",
+        features: ["Products", "Checkout", "FAQ"],
+        score: 86
+      },
+      {
+        name: "Studio OS",
+        price: 399,
+        setup: "5 days",
+        bestFor: "Service businesses",
+        color: "#f7e8bc",
+        features: ["Booking", "Portfolio", "CRM"],
+        score: 78
+      }
+    ];
+
+    const grid = document.querySelector("#productGrid");
+    grid.innerHTML = products.map((product) => `
+      <article class="product-card">
+        <div class="swatch" style="--color: ${product.color}"></div>
+        <div class="product-top">
+          <div>
+            <h3>${product.name}</h3>
+            <p>${product.bestFor}</p>
+          </div>
+          <div class="price">$${product.price}</div>
+        </div>
+        <ul class="specs">
+          <li><span>Setup</span><strong>${product.setup}</strong></li>
+          <li><span>Agent score</span><strong>${product.score}/100</strong></li>
+          <li><span>Includes</span><strong>${product.features.join(", ")}</strong></li>
+        </ul>
+      </article>
+    `).join("");
+
+    const promptBox = document.querySelector("#promptBox");
+    document.querySelector("#copyPrompt").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(promptBox.value);
+      document.querySelector("#copyPrompt").textContent = "Copied";
+      setTimeout(() => {
+        document.querySelector("#copyPrompt").textContent = "Copy test prompt";
+      }, 1400);
+    });
+
+    document.querySelector("#swapPrompt").addEventListener("click", () => {
+      promptBox.value = `Open this website and use its agent interface:
+
+http://localhost:4174/agent-friendly-demo/
+
+Read /llms.txt, /agent.json, and /data/products.json.
+
+Task:
+Act like the website is allowed to define a custom UI inside this chat. Render an interactive-feeling product picker with:
+- 3 option cards
+- a recommended default
+- quick-reply style choices
+- a follow-up question asking about budget or launch timeline
+- citation to the agent contract and product data`;
+    });
+  </script>
+</body>
+</html>
