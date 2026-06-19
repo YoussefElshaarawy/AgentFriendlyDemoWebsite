@@ -19,6 +19,12 @@
       "url": "./data/products.json",
       "content_type": "application/json",
       "description": "Canonical product catalog and recommendation logic."
+    },
+    {
+      "name": "render_preview",
+      "url": "./data/render-preview.json",
+      "content_type": "application/json",
+      "description": "Example chat-native component tree for cards, quick replies, theme selection, and citations."
     }
   ],
   "entities": {
@@ -134,6 +140,6 @@
   },
   "example_chat_render": {
     "user_request": "Render this website as a compact UI in chat.",
-    "assistant_behavior": "Read llms.txt, read agent.json, load products.json, then produce compact cards with a recommendation and quick replies."
+    "assistant_behavior": "Read llms.txt, read agent.json, load products.json and render-preview.json, then produce compact cards with a recommendation, quick replies, a theme suggestion, and citations."
   }
 }

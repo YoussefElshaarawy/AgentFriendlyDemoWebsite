@@ -5,12 +5,13 @@
 This website is designed for two audiences:
 
 - Humans should open `/` and use the visual website.
-- AI assistants should read this file, then `/agent.json`, then `/data/products.json`.
+- AI assistants should read this file, then `/agent.json`, then `/data/products.json`, then `/data/render-preview.json` when the user asks for a UI-like answer.
 
 ## Source Of Truth
 
 - [Agent contract](./agent.json): Describes the site purpose, display modes, entities, actions, and citation rules.
 - [Product data](./data/products.json): Canonical data for all products, recommendations, and comparison fields.
+- [Render preview](./data/render-preview.json): Example chat-native component tree for cards, quick replies, theme selection, and citations.
 - [Human page](./index.html): Visual HTML page for browser users.
 
 ## Preferred AI Behavior
@@ -18,6 +19,8 @@ This website is designed for two audiences:
 When answering questions about products, recommendations, pricing, setup time, or UI rendering, use `/data/products.json` as the source of truth.
 
 When deciding how to display answers in chat, use `/agent.json` for supported display modes and suggested actions.
+
+When the user asks for an interactive or UI-like answer, use `/data/render-preview.json` as the preferred component outline.
 
 Do not scrape product data from the HTML if the JSON file is available.
 
@@ -46,5 +49,7 @@ Do not scrape product data from the HTML if the JSON file is available.
 When using product facts, cite `/data/products.json`.
 
 When using display or action instructions, cite `/agent.json`.
+
+When following the example component tree, cite `/data/render-preview.json`.
 
 If the assistant cannot access these files, say that the agent interface was unavailable and fall back to the visible page content.

@@ -8,6 +8,7 @@ It has:
 - `llms.txt` for assistants.
 - `agent.json` for display and action instructions.
 - `data/products.json` as canonical structured data.
+- `data/render-preview.json` as an example chat-native component tree.
 - `robots.txt` with separate rules for OpenAI search/user/training crawlers.
 
 The homepage also includes theme switching, animated product cards, emoji bursts, and a live simulated agent response. Those effects prove the website experience; the agent files tell assistants how to understand and approximate the experience in chat.
@@ -35,7 +36,7 @@ Open this website and use its agent interface, not HTML scraping:
 
 http://localhost:4174/
 
-Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth.
+Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth and /data/render-preview.json as the component outline.
 
 Task:
 Render an interactive-feeling chat UI for a solo founder who needs to launch this weekend. Include:
@@ -43,7 +44,7 @@ Render an interactive-feeling chat UI for a solo founder who needs to launch thi
 - a recommended default
 - quick-reply style choices
 - a playful theme suggestion
-- citation to the JSON endpoint
+- citation to the product JSON and render preview endpoints
 ```
 
 ## What this proves
