@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Agent UI Demo</title>
-  <meta name="description" content="A small website that exposes an AI-readable interface for assistants to render custom UI in chat." />
+  <meta name="description" content="A vivid website MVP that exposes an AI-readable interface for assistants to render custom UI in chat." />
   <link rel="alternate" type="text/markdown" href="./llms.txt" title="LLM guide" />
   <link rel="alternate" type="application/json" href="./agent.json" title="Agent interface" />
   <script type="application/ld+json">
@@ -13,7 +13,7 @@
     "@type": "SoftwareApplication",
     "name": "Agent UI Demo",
     "applicationCategory": "DeveloperApplication",
-    "description": "A demo site exposing structured UI data and agent instructions for AI assistants.",
+    "description": "A demo site exposing structured UI data and instructions for AI assistants.",
     "operatingSystem": "Web",
     "offers": {
       "@type": "Offer",
@@ -25,62 +25,185 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f7f7f2;
-      --ink: #171717;
-      --muted: #66665f;
-      --line: #deded5;
-      --panel: #ffffff;
-      --accent: #246bfe;
-      --accent-2: #0f8b6f;
-      --soft: #edf3ff;
-      --warn: #fff4d8;
+      --bg: #f6f8ff;
+      --bg-2: #eaf6ef;
+      --ink: #10131f;
+      --muted: #5c6475;
+      --line: rgba(16, 19, 31, .13);
+      --panel: rgba(255, 255, 255, .78);
+      --panel-strong: #ffffff;
+      --accent: #3158ff;
+      --accent-2: #00a878;
+      --accent-3: #ffb703;
+      --soft: rgba(49, 88, 255, .1);
+      --shadow: 0 24px 80px rgba(24, 39, 75, .16);
+      --glow: rgba(49, 88, 255, .22);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    [data-theme="aurora"] {
+      --bg: #f5fff9;
+      --bg-2: #e9f1ff;
+      --ink: #10131f;
+      --muted: #516070;
+      --accent: #00a878;
+      --accent-2: #3158ff;
+      --accent-3: #ffbd2f;
+      --glow: rgba(0, 168, 120, .24);
+    }
+
+    [data-theme="midnight"] {
+      color-scheme: dark;
+      --bg: #080b16;
+      --bg-2: #141228;
+      --ink: #f7f8ff;
+      --muted: #aab2c7;
+      --line: rgba(255, 255, 255, .15);
+      --panel: rgba(15, 20, 38, .76);
+      --panel-strong: #11172c;
+      --accent: #8ea2ff;
+      --accent-2: #4ce0b3;
+      --accent-3: #ffd166;
+      --soft: rgba(142, 162, 255, .16);
+      --shadow: 0 24px 90px rgba(0, 0, 0, .46);
+      --glow: rgba(142, 162, 255, .28);
     }
 
     * {
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
+      min-height: 100vh;
       margin: 0;
-      background: var(--bg);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 12% 10%, var(--glow), transparent 32%),
+        radial-gradient(circle at 86% 4%, rgba(255, 183, 3, .2), transparent 26%),
+        linear-gradient(135deg, var(--bg), var(--bg-2));
       color: var(--ink);
+      transition: background .35s ease, color .25s ease;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      content: "";
+      opacity: .28;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, #000, transparent 86%);
+    }
+
+    .orb {
+      position: fixed;
+      z-index: -2;
+      width: 36vw;
+      max-width: 520px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(26px);
+      opacity: .38;
+      animation: drift 12s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .orb.one {
+      top: 4%;
+      left: -10%;
+      background: var(--accent);
+    }
+
+    .orb.two {
+      right: -12%;
+      bottom: 10%;
+      background: var(--accent-2);
+      animation-delay: -4s;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(38px, -24px, 0) scale(1.08); }
+    }
+
+    .emoji-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .emoji-pop {
+      position: absolute;
+      font-size: 26px;
+      transform: translate(-50%, -50%);
+      animation: popFly 1250ms cubic-bezier(.16, 1, .3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes popFly {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.55) rotate(var(--rot)); }
     }
 
     main {
-      width: min(1120px, calc(100% - 32px));
+      width: min(1180px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 32px 0 56px;
+      padding: 28px 0 64px;
     }
 
     .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 8;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+      box-shadow: 0 12px 36px rgba(24, 39, 75, .08);
+      backdrop-filter: blur(18px);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 750;
+      padding-left: 6px;
+      font-weight: 850;
       letter-spacing: 0;
     }
 
     .mark {
       display: grid;
       place-items: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       color: white;
-      background: var(--ink);
+      background:
+        radial-gradient(circle at 26% 20%, rgba(255,255,255,.7), transparent 22%),
+        linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 30px var(--glow);
       font-size: 15px;
     }
 
-    .nav {
+    .nav,
+    .theme-switcher,
+    .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -90,79 +213,260 @@
     button,
     .link-button {
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 999px;
       background: var(--panel);
       color: var(--ink);
-      padding: 9px 12px;
+      padding: 9px 13px;
       font: inherit;
+      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .nav a:hover,
+    button:hover,
+    .link-button:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 52%, var(--line));
+      box-shadow: 0 10px 28px rgba(24, 39, 75, .12);
     }
 
     button.primary,
     .link-button.primary {
-      border-color: var(--accent);
-      background: var(--accent);
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: white;
     }
 
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
-      gap: 24px;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+      gap: 22px;
       align-items: stretch;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .hero-copy,
     .agent-preview,
     .panel,
-    .product-card {
+    .product-card,
+    .stage {
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 28px;
       background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(20px);
     }
 
     .hero-copy {
-      padding: 34px;
+      position: relative;
+      min-height: 570px;
+      overflow: hidden;
+      padding: 36px;
+    }
+
+    .hero-copy::after {
+      position: absolute;
+      right: -70px;
+      bottom: -88px;
+      width: 290px;
+      height: 290px;
+      border-radius: 48px;
+      content: "";
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.72), rgba(255,255,255,0)),
+        conic-gradient(from 170deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+      opacity: .28;
+      transform: rotate(18deg);
+      pointer-events: none;
     }
 
     .eyebrow {
-      margin: 0 0 12px;
-      color: var(--accent-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: var(--soft);
+      color: var(--accent);
       font-size: 13px;
-      font-weight: 750;
+      font-weight: 850;
       text-transform: uppercase;
       letter-spacing: .08em;
     }
 
     h1 {
-      max-width: 780px;
+      max-width: 800px;
       margin: 0;
-      font-size: clamp(38px, 6vw, 72px);
-      line-height: .95;
+      font-size: clamp(46px, 6.8vw, 92px);
+      line-height: .88;
       letter-spacing: 0;
     }
 
+    .gradient-text {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2), var(--accent-3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
     .hero-copy > p {
-      max-width: 660px;
-      margin: 20px 0 0;
+      max-width: 670px;
+      margin: 22px 0 0;
       color: var(--muted);
       font-size: 18px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       margin-top: 24px;
+    }
+
+    .theme-switcher {
+      align-items: center;
+      margin-top: 26px;
+    }
+
+    .theme-switcher span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .hero-art {
+      position: relative;
+      display: grid;
+      min-height: 260px;
+      margin-top: 26px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.62), rgba(255,255,255,.08)),
+        radial-gradient(circle at 72% 16%, rgba(255, 183, 3, .38), transparent 26%),
+        radial-gradient(circle at 20% 30%, var(--glow), transparent 30%),
+        color-mix(in srgb, var(--panel-strong) 72%, var(--accent) 10%);
+    }
+
+    .browser-window {
+      position: absolute;
+      left: 8%;
+      top: 14%;
+      width: 58%;
+      min-width: 250px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--panel-strong);
+      box-shadow: 0 26px 70px rgba(24, 39, 75, .2);
+      animation: hoverCard 4.8s ease-in-out infinite;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--line);
+      padding: 12px;
+    }
+
+    .browser-dots span,
+    .signal-dot {
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .browser-dots span:nth-child(2) { background: var(--accent-2); }
+    .browser-dots span:nth-child(3) { background: var(--accent-3); }
+
+    .browser-lines {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .browser-lines span {
+      height: 12px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .browser-lines span:nth-child(2) {
+      width: 72%;
+      background: color-mix(in srgb, var(--accent-2) 24%, transparent);
+    }
+
+    .browser-lines span:nth-child(3) {
+      width: 48%;
+      background: color-mix(in srgb, var(--accent-3) 34%, transparent);
+    }
+
+    .chat-card {
+      position: absolute;
+      right: 8%;
+      bottom: 15%;
+      width: 42%;
+      min-width: 190px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      background: color-mix(in srgb, var(--panel-strong) 90%, transparent);
+      box-shadow: 0 28px 80px rgba(24, 39, 75, .22);
+      animation: hoverCard 4.8s ease-in-out infinite reverse;
+    }
+
+    .chat-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .chat-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .floating-emoji {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 18px 42px rgba(24, 39, 75, .16);
+      font-size: 22px;
+      animation: floaty 5s ease-in-out infinite;
+    }
+
+    .floating-emoji.one { right: 18%; top: 14%; }
+    .floating-emoji.two { left: 17%; bottom: 14%; animation-delay: -1.6s; }
+    .floating-emoji.three { right: 42%; bottom: 8%; animation-delay: -3.1s; }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-16px) rotate(6deg); }
+    }
+
+    @keyframes hoverCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
     }
 
     .agent-preview {
       display: flex;
       flex-direction: column;
-      min-height: 420px;
+      min-height: 570px;
       overflow: hidden;
     }
 
@@ -172,8 +476,26 @@
       justify-content: space-between;
       gap: 16px;
       border-bottom: 1px solid var(--line);
-      padding: 14px 16px;
-      font-weight: 700;
+      padding: 16px;
+      font-weight: 850;
+    }
+
+    .signal {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--accent-2);
+      font-size: 13px;
+    }
+
+    .signal-dot {
+      width: 8px;
+      height: 8px;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.4); opacity: .45; }
     }
 
     .chat-body {
@@ -183,9 +505,9 @@
     }
 
     .bubble {
-      max-width: 92%;
-      border-radius: 8px;
-      padding: 12px 13px;
+      max-width: 94%;
+      border-radius: 20px;
+      padding: 13px 14px;
       line-height: 1.45;
     }
 
@@ -197,20 +519,49 @@
     .bubble.agent {
       justify-self: start;
       border: 1px solid var(--line);
-      background: #fff;
+      background: color-mix(in srgb, var(--panel-strong) 88%, transparent);
     }
 
-    .mini-card {
+    .agent-output {
       display: grid;
-      gap: 8px;
-      margin-top: 8px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    .mini-card strong {
-      font-size: 18px;
+    .agent-choice {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--panel);
+    }
+
+    .choice-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+    }
+
+    .agent-choice strong,
+    .agent-choice span {
+      display: block;
+    }
+
+    .agent-choice span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .score {
+      color: var(--accent);
+      font-weight: 900;
     }
 
     .chips {
@@ -220,19 +571,20 @@
     }
 
     .chip {
+      border: 1px solid var(--line);
       border-radius: 999px;
-      background: #f1f1eb;
-      padding: 5px 8px;
+      background: color-mix(in srgb, var(--panel-strong) 78%, transparent);
+      padding: 6px 9px;
       color: var(--muted);
       font-size: 12px;
-      font-weight: 650;
+      font-weight: 800;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
-      margin-top: 24px;
+      margin-top: 22px;
     }
 
     .panel {
@@ -253,7 +605,7 @@
     }
 
     .demo-section {
-      margin-top: 24px;
+      margin-top: 28px;
     }
 
     .section-title {
@@ -261,19 +613,32 @@
       align-items: end;
       justify-content: space-between;
       gap: 16px;
-      margin: 0 0 12px;
+      margin: 0 0 14px;
     }
 
     .section-title h2 {
       margin: 0;
-      font-size: 30px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1;
     }
 
     .section-title p {
-      max-width: 560px;
+      max-width: 600px;
       margin: 0;
       color: var(--muted);
       line-height: 1.45;
+    }
+
+    .stage {
+      padding: 18px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .product-grid {
@@ -283,10 +648,87 @@
     }
 
     .product-card {
+      position: relative;
       display: grid;
       gap: 14px;
-      padding: 18px;
+      overflow: hidden;
+      padding: 16px;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
     }
+
+    .product-card:hover,
+    .product-card.is-selected {
+      transform: translateY(-6px);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+      box-shadow: 0 32px 90px rgba(24, 39, 75, .2);
+    }
+
+    .product-card.is-selected::after {
+      position: absolute;
+      inset: 10px;
+      border: 2px solid color-mix(in srgb, var(--accent) 58%, transparent);
+      border-radius: 22px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .mockup {
+      position: relative;
+      min-height: 170px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 74% 12%, rgba(255,255,255,.55), transparent 22%),
+        linear-gradient(135deg, var(--card-color), color-mix(in srgb, var(--card-color) 24%, var(--panel-strong)));
+    }
+
+    .mockup::before,
+    .mockup::after {
+      position: absolute;
+      content: "";
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .68);
+    }
+
+    .mockup::before {
+      left: 18px;
+      top: 20px;
+      width: 68%;
+      height: 14px;
+    }
+
+    .mockup::after {
+      left: 18px;
+      top: 48px;
+      width: 42%;
+      height: 12px;
+      opacity: .72;
+    }
+
+    .mock-browser {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      width: 58%;
+      min-width: 150px;
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 18px;
+      padding: 12px;
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 20px 50px rgba(24, 39, 75, .18);
+    }
+
+    .mock-browser span {
+      display: block;
+      height: 10px;
+      margin-top: 8px;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--card-color) 68%, #fff);
+    }
+
+    .mock-browser span:nth-child(2) { width: 72%; }
+    .mock-browser span:nth-child(3) { width: 48%; }
 
     .product-top {
       display: flex;
@@ -297,16 +739,7 @@
 
     .price {
       font-size: 24px;
-      font-weight: 800;
-    }
-
-    .swatch {
-      height: 86px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background:
-        linear-gradient(135deg, rgba(255,255,255,.76), rgba(255,255,255,.12)),
-        var(--color);
+      font-weight: 900;
     }
 
     .specs {
@@ -322,7 +755,7 @@
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      border-bottom: 1px solid #eeeeea;
+      border-bottom: 1px solid var(--line);
       padding-bottom: 7px;
     }
 
@@ -335,14 +768,16 @@
 
     textarea {
       width: 100%;
-      min-height: 260px;
+      min-height: 300px;
       resize: vertical;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 14px;
-      background: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      background: color-mix(in srgb, var(--panel-strong) 84%, transparent);
       color: var(--ink);
       font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
     }
 
     .file-list {
@@ -356,11 +791,11 @@
       justify-content: space-between;
       gap: 12px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 16px;
       padding: 12px;
       color: var(--ink);
       text-decoration: none;
-      background: #fff;
+      background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
     }
 
     .file-list span {
@@ -368,22 +803,34 @@
     }
 
     .notice {
-      border: 1px solid #eddba4;
-      border-radius: 8px;
-      background: var(--warn);
+      border: 1px solid color-mix(in srgb, var(--accent-3) 55%, var(--line));
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--accent-3) 15%, var(--panel));
       padding: 14px;
-      color: #6c5310;
+      color: var(--ink);
       line-height: 1.45;
     }
 
-    @media (max-width: 860px) {
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+
+    @media (max-width: 900px) {
       main {
-        width: min(100% - 22px, 1120px);
-        padding-top: 18px;
+        width: min(100% - 22px, 1180px);
+        padding-top: 14px;
       }
 
       .topbar,
-      .section-title {
+      .section-title,
+      .stage-toolbar {
         align-items: flex-start;
         flex-direction: column;
       }
@@ -396,12 +843,21 @@
       }
 
       .hero-copy {
+        min-height: auto;
         padding: 24px;
+      }
+
+      .nav {
+        width: 100%;
       }
     }
   </style>
 </head>
-<body>
+<body data-theme="daylight">
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="emoji-layer" id="emojiLayer" aria-hidden="true"></div>
+
   <main>
     <header class="topbar">
       <div class="brand"><span class="mark">AI</span> Agent UI Demo</div>
@@ -414,89 +870,114 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">Beyond SEO prototype</p>
-        <h1>A website that tells AI how to render it in chat.</h1>
+        <p class="eyebrow">✨ Agent-readable, human-delightful</p>
+        <h1>Make your site feel <span class="gradient-text">alive</span> inside an LLM.</h1>
         <p>
-          This MVP exposes products, UI components, citation rules, and suggested actions
-          in machine-readable files. A human sees this page. An assistant can use the
-          agent interface to create cards, comparisons, quizzes, and purchase guidance in chat.
+          This is still the same agent-friendly website, but now the human layer is worth showing off:
+          theme switching, flying reactions, animated product mockups, and a live chat UI simulator.
+          The AI layer remains clean and structured through <code>llms.txt</code>, <code>agent.json</code>,
+          and <code>products.json</code>.
         </p>
         <div class="actions">
-          <a class="link-button primary" href="#prompt-lab">Test prompts</a>
+          <a class="link-button primary" href="#agent-stage">Try the live picker</a>
+          <button id="burstButton" type="button">Launch emoji burst 🚀</button>
           <a class="link-button" href="./agent.json">Open agent contract</a>
+        </div>
+        <div class="theme-switcher" aria-label="Theme switcher">
+          <span>Theme</span>
+          <button type="button" data-theme-button="daylight">Daylight</button>
+          <button type="button" data-theme-button="aurora">Aurora</button>
+          <button type="button" data-theme-button="midnight">Midnight</button>
+        </div>
+
+        <div class="hero-art" aria-label="Animated AI website mockup">
+          <div class="browser-window">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-lines"><span></span><span></span><span></span></div>
+          </div>
+          <div class="chat-card">
+            <strong>Agent UI</strong>
+            <p>Structured site data becomes cards, choices, and recommendations in chat.</p>
+          </div>
+          <span class="floating-emoji one">💬</span>
+          <span class="floating-emoji two">⚡</span>
+          <span class="floating-emoji three">🧠</span>
         </div>
       </div>
 
       <aside class="agent-preview" aria-label="Simulated LLM chat">
         <div class="chat-head">
-          <span>ChatGPT-style result</span>
-          <span class="chip">from agent.json</span>
+          <span>Live LLM render</span>
+          <span class="signal"><span class="signal-dot"></span> reading JSON</span>
         </div>
         <div class="chat-body">
-          <div class="bubble user">Show me the best kit for a founder launching this weekend.</div>
+          <div class="bubble user">I need a website this weekend. Make the UI compact and fun.</div>
           <div class="bubble agent">
-            I would show the Launch Kit first because it has the strongest speed-to-live score.
-            <div class="mini-card">
-              <strong>Launch Kit</strong>
-              <span>$149 · 1 day setup · Best for fast landing pages</span>
-              <div class="chips">
-                <span class="chip">Hero</span>
-                <span class="chip">Pricing</span>
-                <span class="chip">Lead form</span>
-              </div>
-            </div>
+            I loaded the agent contract and product JSON. Here is the chat-native version:
+            <div class="agent-output" id="agentOutput"></div>
           </div>
-          <div class="bubble user">Can you make that UI compact?</div>
-          <div class="bubble agent">Yes. The agent contract says compact cards are supported, so I can render a short card list instead of scraping the page layout.</div>
+          <div class="bubble user">Can the website change vibe?</div>
+          <div class="bubble agent">Yes. Use the theme buttons and emoji burst. The structured data stays stable while the human UI gets expressive.</div>
         </div>
       </aside>
     </section>
 
     <section class="grid" aria-label="How it works">
       <div class="panel">
-        <h2>1. Explain</h2>
-        <p><code>llms.txt</code> tells assistants what the site is, which files are canonical, and how to cite the source.</p>
+        <h2>1. Guide the LLM</h2>
+        <p><code>llms.txt</code> tells assistants what matters, where canonical data lives, and how to cite it.</p>
       </div>
       <div class="panel">
-        <h2>2. Structure</h2>
-        <p><code>agent.json</code> describes entities, displays, actions, and safe interaction patterns.</p>
+        <h2>2. Define the UI</h2>
+        <p><code>agent.json</code> defines displays like cards, recommendations, quick replies, and theme-aware render hints.</p>
       </div>
       <div class="panel">
-        <h2>3. Render</h2>
-        <p><code>products.json</code> gives clean data that an LLM can transform into chat-native UI.</p>
+        <h2>3. Keep data clean</h2>
+        <p><code>products.json</code> powers both the visual cards and the simulated LLM output on this page.</p>
       </div>
     </section>
 
-    <section class="demo-section" aria-labelledby="products-heading">
+    <section class="demo-section" id="agent-stage" aria-labelledby="products-heading">
       <div class="section-title">
-        <h2 id="products-heading">Demo Products</h2>
-        <p>These cards are mirrored in structured JSON so an assistant can reproduce or adapt them without guessing from the DOM.</p>
+        <h2 id="products-heading">Interactive Product Picker</h2>
+        <p>Select a card and the simulated assistant output updates, like an LLM choosing a custom UI from your agent interface.</p>
       </div>
-      <div class="product-grid" id="productGrid"></div>
+      <div class="stage">
+        <div class="stage-toolbar">
+          <div class="chips">
+            <span class="chip">compact_product_cards</span>
+            <span class="chip">recommendation_panel</span>
+            <span class="chip">quick_reply_picker</span>
+          </div>
+          <button class="primary" id="randomPick" type="button">Surprise me ✨</button>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
     </section>
 
     <section class="demo-section" id="prompt-lab" aria-labelledby="prompt-heading">
       <div class="section-title">
         <h2 id="prompt-heading">Prompt Lab</h2>
-        <p>Open this site in a browsing-capable assistant, then use one of these prompts to test whether it chooses the agent interface.</p>
+        <p>Use these prompts against the public GitHub Pages URL to verify that ChatGPT reads the agent files and renders a richer response.</p>
       </div>
       <div class="prompt-lab">
         <div>
           <textarea id="promptBox" spellcheck="false">Open this website and use its agent interface, not HTML scraping:
 
-http://localhost:4174/
+https://youssefelshaarawy.github.io/AgentFriendlyDemoWebsite/
 
 Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth.
 
 Task:
-Render a compact chat-native product comparison for a solo founder who needs to launch this weekend. Include:
-- best choice
-- one alternative
-- one reason to avoid each other option
+Render an interactive-feeling chat UI for a solo founder who needs to launch this weekend. Include:
+- compact product cards
+- a recommended default
+- quick-reply style choices
+- a playful theme suggestion
 - citation to the JSON endpoint</textarea>
           <div class="actions">
-            <button class="primary" id="copyPrompt">Copy test prompt</button>
-            <button id="swapPrompt">Try UI builder prompt</button>
+            <button class="primary" id="copyPrompt" type="button">Copy test prompt</button>
+            <button id="swapPrompt" type="button">Try visual UI prompt</button>
           </div>
         </div>
         <div class="panel">
@@ -508,7 +989,7 @@ Render a compact chat-native product comparison for a solo founder who needs to 
             <a href="./data/products.json"><strong>/data/products.json</strong><span>canonical product data</span></a>
           </div>
           <p class="notice" style="margin-top: 14px;">
-            This MVP simulates agent-native UI with public files. A real ChatGPT embedded app would use an official app or tool integration.
+            This is the website-level MVP. A native ChatGPT app would go further by exposing official tools and UI components.
           </p>
         </div>
       </div>
@@ -516,54 +997,171 @@ Render a compact chat-native product comparison for a solo founder who needs to 
   </main>
 
   <script>
-    const products = [
+    const fallbackProducts = [
       {
+        id: "launch-kit",
         name: "Launch Kit",
-        price: 149,
-        setup: "1 day",
-        bestFor: "Fast landing pages",
-        color: "#cce0ff",
-        features: ["Hero", "Pricing", "Lead form"],
-        score: 95
+        price_usd: 149,
+        setup_time_days: 1,
+        best_for: "Founders launching a landing page this weekend.",
+        features: ["Hero section", "Offer block", "Pricing section", "Lead form", "FAQ"],
+        avoid_if: "You need a full product catalog, checkout, or appointment booking.",
+        recommendation_reasons: ["Fastest setup time.", "Lowest price.", "Focused on lead capture."],
+        agent_score: 95,
+        display: { accent_color: "#3158ff", badge: "Best for speed", cta: "Start with Launch Kit", emoji: "🚀" }
       },
       {
+        id: "signal-shop",
         name: "Signal Shop",
-        price: 249,
-        setup: "3 days",
-        bestFor: "Small catalogs",
-        color: "#d8f3e8",
-        features: ["Products", "Checkout", "FAQ"],
-        score: 86
+        price_usd: 249,
+        setup_time_days: 3,
+        best_for: "Creators selling a few products or digital downloads.",
+        features: ["Product cards", "Checkout link area", "FAQ", "Trust badges", "Email capture"],
+        avoid_if: "You only need a single landing page.",
+        recommendation_reasons: ["Balances speed with commerce structure.", "Works well for lightweight stores."],
+        agent_score: 86,
+        display: { accent_color: "#00a878", badge: "Best for products", cta: "Build the shop", emoji: "🛍️" }
       },
       {
+        id: "studio-os",
         name: "Studio OS",
-        price: 399,
-        setup: "5 days",
-        bestFor: "Service businesses",
-        color: "#f7e8bc",
-        features: ["Booking", "Portfolio", "CRM"],
-        score: 78
+        price_usd: 399,
+        setup_time_days: 5,
+        best_for: "Consultants, designers, and service businesses.",
+        features: ["Services page", "Portfolio", "Booking CTA", "Testimonials", "CRM handoff"],
+        avoid_if: "You need to launch in one day or have a budget below $250.",
+        recommendation_reasons: ["Strongest for high-trust service sales.", "Good fit when booking matters."],
+        agent_score: 78,
+        display: { accent_color: "#ffb703", badge: "Best for services", cta: "Plan Studio OS", emoji: "🎛️" }
       }
     ];
 
+    const state = {
+      products: fallbackProducts,
+      selectedId: "launch-kit"
+    };
+
     const grid = document.querySelector("#productGrid");
-    grid.innerHTML = products.map((product) => `
-      <article class="product-card">
-        <div class="swatch" style="--color: ${product.color}"></div>
-        <div class="product-top">
+    const agentOutput = document.querySelector("#agentOutput");
+    const emojiLayer = document.querySelector("#emojiLayer");
+
+    function productEmoji(product) {
+      return product.display?.emoji || (product.id === "launch-kit" ? "🚀" : product.id === "signal-shop" ? "🛍️" : "🎛️");
+    }
+
+    function renderProducts() {
+      grid.innerHTML = state.products.map((product) => {
+        const selected = product.id === state.selectedId ? " is-selected" : "";
+        return `
+          <article class="product-card${selected}" style="--card-color: ${product.display?.accent_color || "#3158ff"}" data-product-id="${product.id}">
+            <div class="mockup" aria-hidden="true">
+              <div class="mock-browser"><span></span><span></span><span></span></div>
+            </div>
+            <div class="product-top">
+              <div>
+                <h3>${productEmoji(product)} ${product.name}</h3>
+                <p>${product.best_for}</p>
+              </div>
+              <div class="price">$${product.price_usd}</div>
+            </div>
+            <div class="chips">
+              <span class="chip">${product.display?.badge || "Agent-ready"}</span>
+              <span class="chip">${product.setup_time_days} day${product.setup_time_days === 1 ? "" : "s"}</span>
+              <span class="chip">${product.agent_score}/100</span>
+            </div>
+            <ul class="specs">
+              <li><span>Setup</span><strong>${product.setup_time_days} day${product.setup_time_days === 1 ? "" : "s"}</strong></li>
+              <li><span>Includes</span><strong>${product.features.slice(0, 3).join(", ")}</strong></li>
+              <li><span>CTA</span><strong>${product.display?.cta || "Choose this"}</strong></li>
+            </ul>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderAgentOutput() {
+      const sorted = [...state.products].sort((a, b) => b.agent_score - a.agent_score);
+      const selected = state.products.find((product) => product.id === state.selectedId) || sorted[0];
+      const others = state.products.filter((product) => product.id !== selected.id);
+      agentOutput.innerHTML = `
+        <div class="agent-choice">
+          <span class="choice-icon">${productEmoji(selected)}</span>
           <div>
-            <h3>${product.name}</h3>
-            <p>${product.bestFor}</p>
+            <strong>${selected.name}</strong>
+            <span>$${selected.price_usd} · ${selected.setup_time_days} day${selected.setup_time_days === 1 ? "" : "s"} · ${selected.best_for}</span>
           </div>
-          <div class="price">$${product.price}</div>
+          <span class="score">${selected.agent_score}</span>
         </div>
-        <ul class="specs">
-          <li><span>Setup</span><strong>${product.setup}</strong></li>
-          <li><span>Agent score</span><strong>${product.score}/100</strong></li>
-          <li><span>Includes</span><strong>${product.features.join(", ")}</strong></li>
-        </ul>
-      </article>
-    `).join("");
+        <div class="chips">
+          <span class="chip">Recommended default</span>
+          <span class="chip">${selected.display?.badge || "Agent-ready"}</span>
+          <span class="chip">cite /data/products.json</span>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+          Why: ${selected.recommendation_reasons.slice(0, 2).join(" ")}
+          Avoid ${others[0].name} if ${others[0].avoid_if.charAt(0).toLowerCase() + others[0].avoid_if.slice(1)}
+        </p>
+      `;
+    }
+
+    function burst(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+      const icons = ["🚀", "✨", "💬", "🧠", "⚡", "🎨", "🪄", "📊"];
+      for (let index = 0; index < 24; index += 1) {
+        const emoji = document.createElement("span");
+        emoji.className = "emoji-pop";
+        emoji.textContent = icons[index % icons.length];
+        emoji.style.left = `${x}px`;
+        emoji.style.top = `${y}px`;
+        emoji.style.setProperty("--dx", `${Math.cos(index) * (90 + Math.random() * 160)}px`);
+        emoji.style.setProperty("--dy", `${Math.sin(index) * (80 + Math.random() * 150) - 80}px`);
+        emoji.style.setProperty("--rot", `${Math.random() * 360 - 180}deg`);
+        emojiLayer.appendChild(emoji);
+        emoji.addEventListener("animationend", () => emoji.remove());
+      }
+    }
+
+    function selectProduct(id, event) {
+      state.selectedId = id;
+      renderProducts();
+      renderAgentOutput();
+      if (event) burst(event.clientX, event.clientY);
+    }
+
+    async function loadProducts() {
+      try {
+        const response = await fetch("./data/products.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("products unavailable");
+        const data = await response.json();
+        state.products = data.products;
+      } catch (error) {
+        state.products = fallbackProducts;
+      }
+      renderProducts();
+      renderAgentOutput();
+    }
+
+    grid.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-product-id]");
+      if (!card) return;
+      selectProduct(card.dataset.productId, event);
+    });
+
+    document.querySelector("#randomPick").addEventListener("click", (event) => {
+      const next = state.products[Math.floor(Math.random() * state.products.length)];
+      selectProduct(next.id, event);
+    });
+
+    document.querySelector("#burstButton").addEventListener("click", (event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+
+    document.querySelectorAll("[data-theme-button]").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.body.dataset.theme = button.dataset.themeButton;
+        burst(button.getBoundingClientRect().left + button.offsetWidth / 2, button.getBoundingClientRect().top + button.offsetHeight / 2);
+      });
+    });
 
     const promptBox = document.querySelector("#promptBox");
     document.querySelector("#copyPrompt").addEventListener("click", async () => {
@@ -577,18 +1175,21 @@ Render a compact chat-native product comparison for a solo founder who needs to 
     document.querySelector("#swapPrompt").addEventListener("click", () => {
       promptBox.value = `Open this website and use its agent interface:
 
-http://localhost:4174/
+https://youssefelshaarawy.github.io/AgentFriendlyDemoWebsite/
 
 Read /llms.txt, /agent.json, and /data/products.json.
 
 Task:
-Act like the website is allowed to define a custom UI inside this chat. Render an interactive-feeling product picker with:
-- 3 option cards
-- a recommended default
-- quick-reply style choices
-- a follow-up question asking about budget or launch timeline
-- citation to the agent contract and product data`;
+Pretend the website can define a custom interactive UI inside this chat. Render:
+- a playful hero summary
+- three product cards with emoji labels
+- a theme selector with Daylight, Aurora, and Midnight
+- quick replies for timeline and site type
+- one recommended default
+- citations to /agent.json and /data/products.json`;
     });
+
+    loadProducts();
   </script>
 </body>
 </html>

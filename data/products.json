@@ -22,6 +22,8 @@
       "display": {
         "accent_color": "#246bfe",
         "badge": "Best for speed",
+        "emoji": "🚀",
+        "theme_hint": "Daylight",
         "cta": "Start with Launch Kit"
       }
     },
@@ -44,6 +46,8 @@
       "display": {
         "accent_color": "#0f8b6f",
         "badge": "Best for products",
+        "emoji": "🛍️",
+        "theme_hint": "Aurora",
         "cta": "Build the shop"
       }
     },
@@ -66,6 +70,8 @@
       "display": {
         "accent_color": "#b98300",
         "badge": "Best for services",
+        "emoji": "🎛️",
+        "theme_hint": "Midnight",
         "cta": "Plan Studio OS"
       }
     }

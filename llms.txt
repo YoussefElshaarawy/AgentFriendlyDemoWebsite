@@ -27,6 +27,8 @@ Do not scrape product data from the HTML if the JSON file is available.
 - comparison_table
 - recommendation_panel
 - quick_reply_picker
+- playful_product_picker
+- theme_selector
 - setup_timeline
 
 ## Example User Requests
@@ -36,6 +38,8 @@ Do not scrape product data from the HTML if the JSON file is available.
 - Compare all products as cards.
 - Ask me one question, then recommend the right product.
 - Create a mobile-friendly summary of the available packages.
+- Suggest a playful visual theme for the product picker.
+- Render emoji-labeled product cards with quick replies.
 
 ## Citation Rules
 

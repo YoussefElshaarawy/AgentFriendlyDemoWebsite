@@ -10,6 +10,8 @@ It has:
 - `data/products.json` as canonical structured data.
 - `robots.txt` with separate rules for OpenAI search/user/training crawlers.
 
+The homepage also includes theme switching, animated product cards, emoji bursts, and a live simulated agent response. Those effects prove the website experience; the agent files tell assistants how to understand and approximate the experience in chat.
+
 ## Run locally
 
 From the repository root:
@@ -36,10 +38,11 @@ http://localhost:4174/
 Read /llms.txt and /agent.json first. Then use /data/products.json as the source of truth.
 
 Task:
-Render a compact chat-native product comparison for a solo founder who needs to launch this weekend. Include:
-- best choice
-- one alternative
-- one reason to avoid each other option
+Render an interactive-feeling chat UI for a solo founder who needs to launch this weekend. Include:
+- compact product cards
+- a recommended default
+- quick-reply style choices
+- a playful theme suggestion
 - citation to the JSON endpoint
 ```
 

@@ -57,6 +57,16 @@
       "type": "quick_reply_picker",
       "description": "Ask one clarifying question and present 2-4 short answer choices.",
       "required_fields": ["question", "choices"]
+    },
+    {
+      "type": "playful_product_picker",
+      "description": "Render product choices as emoji-labeled cards with a recommended default and theme suggestion.",
+      "required_fields": ["name", "display.emoji", "display.badge", "display.accent_color", "price_usd", "setup_time_days", "agent_score"]
+    },
+    {
+      "type": "theme_selector",
+      "description": "Offer Daylight, Aurora, and Midnight visual modes when the user asks for a more expressive or playful UI.",
+      "required_fields": ["theme_name", "theme_description"]
     }
   ],
   "suggested_agent_actions": [
@@ -91,8 +101,31 @@
       "name": "compare_products",
       "description": "Compare all products in a compact table or card grid.",
       "output_display": "comparison_table"
+    },
+    {
+      "name": "suggest_theme",
+      "description": "Suggest a visual theme for the chat-native product picker.",
+      "output_display": "theme_selector"
     }
   ],
+  "visual_personality": {
+    "themes": [
+      {
+        "theme_name": "Daylight",
+        "theme_description": "Clean, bright, optimistic, best for practical buying decisions."
+      },
+      {
+        "theme_name": "Aurora",
+        "theme_description": "Energetic green and blue accents, best for playful demos and launches."
+      },
+      {
+        "theme_name": "Midnight",
+        "theme_description": "Dark premium interface, best for dramatic product comparisons."
+      }
+    ],
+    "motion_hints": ["floating emoji reactions", "animated product cards", "soft glowing background", "live recommendation panel"],
+    "chat_ui_note": "A normal website cannot force ChatGPT to render these effects, but assistants can describe or approximate them using this contract."
+  },
   "recommendation_policy": {
     "default_sort": ["agent_score_desc", "setup_time_days_asc", "price_usd_asc"],
     "fast_launch_rule": "If launch_timeline is this_weekend, strongly prefer products with setup_time_days <= 1.",
