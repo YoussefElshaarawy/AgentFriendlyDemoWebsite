@@ -13,13 +13,26 @@ import { z } from "zod";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const projectRoot = join(__dirname, "..");
+const repoRoot = join(__dirname, "..");
+const localDataPath = join(__dirname, "data", "products.json");
+const repoDataPath = join(repoRoot, "data", "products.json");
+const localRenderPreviewPath = join(__dirname, "data", "render-preview.json");
+const repoRenderPreviewPath = join(repoRoot, "data", "render-preview.json");
 
 const widgetHtml = readFileSync(join(__dirname, "public", "product-picker.html"), "utf8");
-const productsCatalog = JSON.parse(readFileSync(join(projectRoot, "data", "products.json"), "utf8"));
-const renderPreview = JSON.parse(readFileSync(join(projectRoot, "data", "render-preview.json"), "utf8"));
+const productsCatalog = JSON.parse(readFileSync(fileExists(localDataPath) ? localDataPath : repoDataPath, "utf8"));
+const renderPreview = JSON.parse(readFileSync(fileExists(localRenderPreviewPath) ? localRenderPreviewPath : repoRenderPreviewPath, "utf8"));
 
 const WIDGET_URI = "ui://widget/product-picker.html";
+
+function fileExists(path) {
+  try {
+    readFileSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const productOutputSchema = {
   recommendation: z.object({
